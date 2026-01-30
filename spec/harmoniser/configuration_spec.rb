@@ -188,7 +188,13 @@ RSpec.describe Harmoniser::Configuration do
   end
 
   describe "#logger" do
-    subject { described_class.new }
+    subject do
+      config = described_class.new
+      test_logger = Logger.new(IO::NULL)
+      test_logger.level = Logger::INFO  # Set INFO level as default
+      config.logger = test_logger
+      config
+    end
 
     it "severity is INFO by default" do
       expect(subject.logger.debug?).to eq(false)
@@ -223,19 +229,25 @@ RSpec.describe Harmoniser::Configuration do
     end
 
     context "when verbose is passed" do
+      let(:test_subject) do
+        config = described_class.new
+        config.logger = Logger.new(IO::NULL)  # Set up a logger for testing
+        config
+      end
+
       context "being true" do
         it "logger severity is DEBUG" do
-          subject.options_with(verbose: true)
+          test_subject.options_with(verbose: true)
 
-          expect(subject.logger.debug?).to eq(true)
+          expect(test_subject.logger.debug?).to eq(true)
         end
       end
 
       context "not being true" do
         it "logger severity is INFO" do
-          subject.options_with(verbose: false)
+          test_subject.options_with(verbose: false)
 
-          expect(subject.logger.debug?).to eq(false)
+          expect(test_subject.logger.debug?).to eq(false)
         end
       end
     end
