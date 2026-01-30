@@ -1,4 +1,5 @@
 require "forwardable"
+require "logger"
 require "harmoniser/connection"
 require "harmoniser/error_handler"
 require "harmoniser/topology"
@@ -8,12 +9,13 @@ module Harmoniser
   class Configuration
     extend Forwardable
 
-    attr_reader :error_handler, :logger, :options
+    attr_reader :error_handler, :options
+    attr_accessor :logger
     def_delegators :options, :concurrency, :environment, :require, :verbose, :timeout
     def_delegators :error_handler, :handle_error, :on_error
 
     def initialize
-      @logger = Harmoniser.logger
+      @logger = nil  # Don't auto-fetch, let Loggable handle it
       @options = Options.new
       set_logger_severity
       @topology = Topology.new
@@ -44,6 +46,7 @@ module Harmoniser
     private
 
     def set_logger_severity
+      return unless @logger  # Guard against nil logger
       @logger.level = @options.verbose? ? Logger::DEBUG : Logger::INFO
     end
   end
